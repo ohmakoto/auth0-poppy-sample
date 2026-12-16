@@ -16,7 +16,7 @@ Use this repository to see the Auth0 SDK integration in a working store: browse 
 
 [![Deploy API to Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fatko-cic%2Fauth0-poppy-sample&root-directory=apps%2Fcarts-api&project-name=driftbean-carts-api&repository-name=driftbean-poppy-sample&env=AUTH0_DOMAIN%2CAUTH0_AUDIENCE%2CPOPPY_AGENTS&envDescription=Auth0%20tenant%20domain%2C%20API%20identifier%20and%20allowed%20agent%20URLs&envLink=https%3A%2F%2Fgithub.com%2Fatko-cic%2Fauth0-poppy-sample%2Fblob%2FHEAD%2Fdocs%2Fdeploy.md%23environment)
 
-**Deploy the API first, then import the same repository for the storefront.** The [deployment guide](docs/deploy.md#vercel) covers both projects and Auth0 setup. Want ongoing sample updates? [Fork and sync](docs/deploy.md#keep-your-deployment-up-to-date) instead of making a one-time copy.
+**Deploy the API first, then import the same repository for the storefront.** The [deployment guide](docs/deploy.md#vercel) covers both projects and Auth0 setup. Want ongoing sample updates? [Fork and sync](docs/deploy.md#keep-your-deployment-up-to-date) instead of making a one-time copy. On AWS, [deploy with the CDK](docs/deploy.md#aws-cdk): the API and the storefront are separate stacks.
 
 <img src="docs/assets/driftbean-home-macos.jpg" alt="The Drift Bean Demo home page in a browser window: a headline, a Shop beans and gear button, an espresso machine photograph, and the collection starting below." width="100%">
 
@@ -142,7 +142,7 @@ Start with [Adding Poppy to your own app](docs/adopting.md). It covers the SDK c
 | [Tenant setup](docs/tenant-setup.md) | Application, API, guest carts, discovery and registered agents |
 | [Testing](docs/testing.md) | Scripted agent, customer and real-agent checks |
 | [Architecture](docs/architecture.md) | API routes, identities, cart ownership and storage |
-| [Deploy](docs/deploy.md) | Vercel, Node hosts and the production checklist |
+| [Deploy](docs/deploy.md) | Vercel, AWS (CDK), Node hosts and the production checklist |
 | [Troubleshooting](docs/troubleshooting.md) | Errors and their fixes |
 
 ## Commands

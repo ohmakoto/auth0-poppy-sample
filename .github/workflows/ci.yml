@@ -22,12 +22,14 @@ jobs:
             apps/web/package-lock.json
             apps/carts-api/package-lock.json
             apps/web-express/package-lock.json
+            infra/package-lock.json
 
       - name: Install
         run: |
           npm --prefix apps/carts-api ci --no-audit --no-fund
           npm --prefix apps/web ci --no-audit --no-fund
           npm --prefix apps/web-express ci --no-audit --no-fund
+          npm --prefix infra ci --no-audit --no-fund
 
       - name: No secrets in the repository
         run: node scripts/check-secrets.mjs
@@ -40,6 +42,9 @@ jobs:
 
       - name: Typecheck and test
         run: npm run check
+
+      - name: AWS CDK stacks typecheck and synthesize
+        run: npm run check:infra
 
       - name: Script tests
         run: node --test "scripts/test/*.test.mjs"

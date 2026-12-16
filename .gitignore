@@ -19,3 +19,9 @@ vendor/bin/
 apps/web/next-env.d.ts
 
 .v0-local/
+
+# AWS (infra/): the deployment's own settings and the CDK output
+infra/aws.config.json
+infra/cdk.out/
+# The stacks do no context lookups; anything recorded here would be account-specific
+infra/cdk.context.json

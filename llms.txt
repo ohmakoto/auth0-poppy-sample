@@ -11,7 +11,7 @@
 - [Test with an agent](docs/testing.md): scripted agent, a person, or the Poppy Playground
 - [Add Poppy to your own app](docs/adopting.md): the few files to copy
 - [Architecture and API contract](docs/architecture.md)
-- [Deploy](docs/deploy.md): Vercel, plain Node
+- [Deploy](docs/deploy.md): Vercel, AWS (CDK), plain Node
 - [Troubleshooting](docs/troubleshooting.md)
 - [Prompts for coding agents](docs/prompts.md)
 

@@ -10,11 +10,14 @@
     "setup": "node scripts/setup.mjs",
     "tenant": "node scripts/tenant-setup.mjs",
     "install:all": "npm --prefix apps/carts-api install && npm --prefix apps/web install && npm --prefix apps/web-express install",
+    "install:infra": "npm --prefix infra install",
     "dev": "node scripts/dev.mjs",
     "dev:express": "node scripts/dev.mjs --express",
     "test": "npm --prefix apps/carts-api test",
     "typecheck": "npm --prefix apps/carts-api run typecheck && npm --prefix apps/web run typecheck",
     "check": "npm run typecheck && npm test && npm --prefix apps/web-express test",
+    "check:infra": "npm --prefix infra run typecheck && npm --prefix infra test",
+    "aws:deploy": "node scripts/aws-deploy.mjs",
     "doctor": "node scripts/doctor.mjs",
     "tunnel": "node scripts/tunnel.mjs"
   }

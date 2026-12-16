@@ -1,0 +1,14 @@
+{
+  "region": "us-east-1",
+  "auth0Domain": "your-tenant.us.auth0.com",
+  "auth0Audience": "https://api.driftbean.example",
+  "api": {
+    "poppyAgents": "https://poppyplayground.dev/agent.json",
+    "upstashSecretName": ""
+  },
+  "web": {
+    "auth0ClientId": "YOUR_WEB_APP_CLIENT_ID",
+    "cartsApiUrl": "",
+    "storeUrl": ""
+  }
+}

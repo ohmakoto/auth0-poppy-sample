@@ -1,8 +1,8 @@
 # Deploy
 
-Drift Bean Demo is two Node apps: a storefront and its API. Locally, `npm run dev` starts both. On Vercel, deploy them as **two projects connected to one repository**. The deploy button starts the API setup; it does not configure the tenant or deploy both apps in one click.
+Drift Bean Demo is two Node apps: a storefront and its API. Locally, `npm run dev` starts both. On Vercel, deploy them as **two projects connected to one repository**. The deploy button starts the API setup; it does not configure the tenant or deploy both apps in one click. On AWS, a CDK app deploys them as **two independent stacks**, so the API can run on AWS while the storefront runs on localhost.
 
-[Requirements](#what-every-host-needs) · [Vercel](#vercel) · [Keep deployments updated](#keep-your-deployment-up-to-date) · [Production checklist](#production-checklist)
+[Requirements](#what-every-host-needs) · [Vercel](#vercel) · [AWS (CDK)](#aws-cdk) · [Keep deployments updated](#keep-your-deployment-up-to-date) · [Production checklist](#production-checklist)
 
 ## What every host needs
 
@@ -22,7 +22,7 @@ Drift Bean Demo is two Node apps: a storefront and its API. Locally, `npm run de
 | Port | `PORT`, default 3000 | `PORT`, default 4001 |
 | Node | 22 | 22 |
 
-Use the repository root as the build context, even when the app's working directory is a subdirectory. On Vercel, enable **Include source files outside of the Root Directory** so the monorepo's shared files are available.
+Use the repository root as the build context, even when the app's working directory is a subdirectory. On Vercel, enable **Include source files outside of the Root Directory** so the monorepo's shared files are available. The container images for [AWS](#aws-cdk) are the exception: each app's `Dockerfile` builds from its own folder, which holds everything the app runs.
 
 ## Environment
 
@@ -65,6 +65,74 @@ Do not use a second clone button for the storefront: that creates a second repos
 **Deployment Protection.** New Vercel projects can require a Vercel login to view them. That also blocks agents and Auth0's hand-off. Turn it off for the storefront and the API (Project → Settings → Deployment Protection) when you test with a real agent.
 
 **Storage.** Vercel runs the API as functions, with separate memory for each instance. Configure the included Redis adapter or implement the storage contracts with your database before retaining customer data. Carts, orders and Poppy sessions can use shared storage; rate limits and activity history still need separate shared implementations. See the [production checklist](#production-checklist).
+
+## AWS (CDK)
+
+The CDK app in `infra/` deploys each app as its own stack. Each stack has a single Fargate task (ARM64) behind an internal load balancer, published over https by CloudFront at a `*.cloudfront.net` address:
+
+| Stack | App | Public URL output |
+|---|---|---|
+| `DriftBeanApi` | Carts API | `ApiUrl`, which the stack also sets as the API's `PUBLIC_ORIGIN` |
+| `DriftBeanWeb` | Storefront | `StoreUrl`, which the stack also sets as `APP_BASE_URL` and `POPPY_DOMAIN` |
+
+The stacks share nothing: each has its own VPC, cluster and CloudFront distribution, and neither reads the other's outputs. Deploy, update or delete either one alone. The storefront finds the API through `web.cartsApiUrl` in the config, so it can also use an API hosted somewhere else.
+
+### Before you start
+
+- AWS credentials for the target account (`aws sts get-caller-identity` works), and the account and region bootstrapped once: `npx --prefix infra cdk bootstrap`.
+- Docker running. `cdk deploy` builds the images for ARM64; on an x86 machine Docker needs QEMU emulation (Docker Desktop includes it).
+- [Tenant setup](tenant-setup.md) completed, with an https API identifier (see `AUTH0_AUDIENCE` in [Environment](#environment)).
+- `npm run install:infra`.
+
+Copy `infra/aws.config.example.json` to `infra/aws.config.json` (gitignored) and fill it in. It holds only public values: the tenant domain, the API identifier, the allowed agents and the storefront's client ID. Leave out the section of a stack you don't deploy. Secrets never go in this file.
+
+| Field | Used by | Value |
+|---|---|---|
+| `region` | both | AWS region. Defaults to your CLI's |
+| `auth0Domain`, `auth0Audience` | both | As `AUTH0_DOMAIN` and `AUTH0_AUDIENCE` in [Environment](#environment) |
+| `api.poppyAgents` | API | As `POPPY_AGENTS` |
+| `api.upstashSecretName` | API | Optional. The name of a Secrets Manager secret you created, holding `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Without it, the API keeps data in its task's memory |
+| `web.auth0ClientId` | storefront | The storefront's Regular Web Application |
+| `web.cartsApiUrl` | storefront | The API's https URL. `npm run aws:deploy -- api` fills it in |
+| `web.storeUrl` | storefront | Leave it empty. `npm run aws:deploy -- web` fills it in |
+
+Run `npm run aws:deploy -- api --diff` (or `web`, or `all`) to review the changes before you deploy. CloudFront takes several minutes to create a distribution.
+
+### API on AWS, storefront on localhost
+
+```sh
+npm run aws:deploy -- api
+```
+
+The command prints the `ApiUrl`. Set `CARTS_API_URL` to it in `.env.local`, keep `AUTH0_AUDIENCE` equal to `auth0Audience`, and restart `npm --prefix apps/web run dev`. Agents call the API at its public URL, which matches its `PUBLIC_ORIGIN`. Register them with that API's identifier as in [agent registration](tenant-setup.md#5-register-an-agent). The storefront itself stays on `http://localhost:3000`: you can sign in and shop in a browser, but agents reach a store only at a public https URL.
+
+### Both apps on AWS
+
+```sh
+npm run aws:deploy -- all
+```
+
+This deploys the API, records its URL as `web.cartsApiUrl`, and then deploys the storefront. The storefront's build writes `poppy.json` with the store's own URL, and a CloudFront URL exists only after the first deployment. So the first storefront deployment is followed by a second build that carries the real URL; later deployments build once.
+
+Then:
+
+1. **Store the client secret.** The stack creates two secrets. `AUTH0_SECRET` is generated for you. `AUTH0_CLIENT_SECRET` holds a placeholder until you replace it, and sign-in fails until then. The command prints the secret's ARN and the service names. Run these from a shell where `AUTH0_CLIENT_SECRET` holds the web application's client secret:
+
+   ```sh
+   aws secretsmanager put-secret-value --secret-id <ClientSecretArn> --secret-string "$AUTH0_CLIENT_SECRET"
+   aws ecs update-service --cluster <ClusterName> --service <ServiceName> --force-new-deployment
+   ```
+
+2. **Configure Auth0 for the store URL.** Follow [public-store setup](tenant-setup.md#4-enable-poppy-for-a-public-store) with the `StoreUrl` host and [register each agent](tenant-setup.md#5-register-an-agent), preserving existing tenant URLs. Review the dry-run plan before applying it.
+3. **Check it.** Run `auth0 poppy doctor <store-host>` and the [browser and real-agent walkthroughs](testing.md).
+
+### What to know
+
+- **One task, in memory.** Each stack runs exactly one task. Without `api.upstashSecretName`, carts, orders and Poppy sessions live in the API task's memory, and every deployment or restart empties it. Do not raise the task count without shared storage (see the [checklist](#production-checklist)).
+- **Network.** The load balancers have no public address; only CloudFront reaches them, through a VPC origin. There is no NAT gateway: tasks sit in public subnets with a public IP, so that they can reach Auth0 and pull their images, and accept connections only from their load balancer. CloudFront caches nothing except the storefront's `/_next/static/*`, and passes the viewer's host and headers through, including the Poppy signature and DPoP headers.
+- **Cost.** Each stack runs a load balancer and a Fargate task around the clock, plus CloudFront traffic and two Secrets Manager secrets for the storefront. Delete a stack you no longer need.
+- **Delete.** `npx --prefix infra cdk destroy DriftBeanWeb` (or `DriftBeanApi`). This also deletes the stack's secrets and logs. The tenant's callback and Poppy settings stay as they are until you change them.
+- **Custom domains** are not set up by the stack. To use one, add it to the CloudFront distribution with an ACM certificate, then set it in the tenant and in `PUBLIC_ORIGIN` or `APP_BASE_URL`.
 
 ## Keep your deployment up to date
 

@@ -1,0 +1,82 @@
+{
+  "skills": {
+    "aws-cdk": {
+      "commit": "212e360d585eaa10ab278fb74bb98955888fcfc8",
+      "computedHash": "631d26e2b13db93300dfb32686945ca489593619663e532763e309961ec5fe23",
+      "skillPath": "skills/core-skills/aws-cdk/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-cdk-blocks": {
+      "commit": "212e360d585eaa10ab278fb74bb98955888fcfc8",
+      "computedHash": "3aebe89bf7d2cff1fbda55e555679a8f6478437f8c55f743270b7184fd7fecb3",
+      "skillPath": "skills/core-skills/aws-cdk-blocks/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-cloudformation": {
+      "commit": "212e360d585eaa10ab278fb74bb98955888fcfc8",
+      "computedHash": "5cf7f77280e9e445860c5b153c2e9f9b7041ffb93ed6ff58c4bad26c24fc3847",
+      "skillPath": "skills/core-skills/aws-cloudformation/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-containers": {
+      "commit": "212e360d585eaa10ab278fb74bb98955888fcfc8",
+      "computedHash": "b6735d47bbf80cf06ee69da5bd95b4f5fb520ea38f0b01e8b1cbe99f77b9f0cd",
+      "skillPath": "skills/core-skills/aws-containers/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-deployment": {
+      "commit": "212e360d585eaa10ab278fb74bb98955888fcfc8",
+      "computedHash": "298db824a30a46ce3f06c66a9d7d7af66336df79f67c75bca6dfee303ac71a15",
+      "skillPath": "skills/core-skills/aws-deployment/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-iam": {
+      "commit": "212e360d585eaa10ab278fb74bb98955888fcfc8",
+      "computedHash": "0b0a18dcf4bc953aa49c3fc18175c9ab9fb7b4b0977462a34cb800110504edc4",
+      "skillPath": "skills/core-skills/aws-iam/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-networking": {
+      "commit": "212e360d585eaa10ab278fb74bb98955888fcfc8",
+      "computedHash": "eeda90040f3d694841d90f4c714a49da4bd779126a8c4d81330b28677c6ea9a3",
+      "skillPath": "skills/core-skills/aws-networking/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-observability": {
+      "commit": "212e360d585eaa10ab278fb74bb98955888fcfc8",
+      "computedHash": "f071ba309e4b5229573030cffa429bafb48102503ab94377823709d15d038a0e",
+      "skillPath": "skills/core-skills/aws-observability/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-serverless": {
+      "commit": "212e360d585eaa10ab278fb74bb98955888fcfc8",
+      "computedHash": "22a61ffaac9f88d6e389599c02d97343aaf8f97c12bbc96563fb552e5ad2d9f3",
+      "skillPath": "skills/core-skills/aws-serverless/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "launch-with-aws": {
+      "commit": "212e360d585eaa10ab278fb74bb98955888fcfc8",
+      "computedHash": "c1100b62e829c45d3d25eb51537bc9bbe7b1bc8c96cc4c36ad115d9f1f127c19",
+      "skillPath": "skills/core-skills/launch-with-aws/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "securing-s3-buckets": {
+      "commit": "212e360d585eaa10ab278fb74bb98955888fcfc8",
+      "computedHash": "858f0778238764548087928041b776831d7b5cc46ca896c3308e2bb4d70653f6",
+      "skillPath": "skills/specialized-skills/storage-skills/securing-s3-buckets/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

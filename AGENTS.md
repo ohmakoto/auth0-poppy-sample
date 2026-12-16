@@ -9,6 +9,7 @@ Drift Bean Demo is an Auth0 Poppy reference app. This `starter` branch has the P
 - `apps/web`: Next.js App Router storefront using `@auth0/nextjs-auth0`.
 - `apps/carts-api`: Express 5 and TypeScript API using `@auth0/auth0-api-js`; runs with `tsx`.
 - `scripts/`: dependency-free Node 22 ESM setup and diagnostic scripts.
+- `infra/`: AWS CDK app (TypeScript): independent `DriftBeanApi` and `DriftBeanWeb` stacks (Fargate + CloudFront).
 - `docs/`: developer guides.
 
 Guidance assumes the latest Auth0 SDKs and CLI include the Poppy APIs described here. Keep documentation focused on using those APIs, not packaging or release tracking. Do not replace working dependency declarations without checking that the replacement exposes the APIs the app imports.
@@ -30,8 +31,10 @@ Run from the repository root:
 | Run both apps | `npm run dev` |
 | Checks | `npm run check` (both app typechecks and API tests) |
 | Tunnel | `npm run tunnel` (needs ngrok) |
+| AWS stacks check | `npm run install:infra`, then `npm run check:infra` (typecheck and synth tests; no credentials) |
+| AWS deploy | `npm run aws:deploy -- api\|web\|all --diff`, then without `--diff` after approval ([docs/deploy.md](docs/deploy.md#aws-cdk)) |
 
-Before completing any change, run `npm run check`. Report blocked checks rather than claiming they passed.
+Before completing any change, run `npm run check` (and `npm run check:infra` when `infra/` changed). Report blocked checks rather than claiming they passed.
 
 ## Rules
 
@@ -39,7 +42,8 @@ Before completing any change, run `npm run check`. Report blocked checks rather 
 - Tenant changes require approval. Use the Auth0 CLI or the sample provisioner, show the dry-run plan, and wait before applying. Do not run `auth0 login` for the user.
 - Do not kill processes you did not start. Report a busy port instead.
 - Restart servers after environment changes.
-- Do not deploy or merge to a production branch without explicit approval.
+- Do not deploy or merge to a production branch without explicit approval. That includes `cdk deploy` and `npm run aws:deploy`; `--diff` and `cdk synth` are fine.
+- Keep `infra/aws.config.json` ignored. It holds public values only; the stacks keep secrets in Secrets Manager.
 - Keep Poppy integration in the files listed in [docs/adopting.md](docs/adopting.md).
 - Explain non-obvious security and compatibility decisions in comments; do not leave release-status markers or speculative future APIs in guidance.
 - Do not hand-edit generated dependency files or lockfiles. Regenerate them with the appropriate tooling.

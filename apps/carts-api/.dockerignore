@@ -1,0 +1,10 @@
+# Keep the image to what the API runs, and keep local secrets out of it.
+node_modules
+.env
+.env.*
+*.log
+test
+api
+vercel.json
+vitest.config.ts
+README.md

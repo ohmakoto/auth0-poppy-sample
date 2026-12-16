@@ -1,0 +1,12 @@
+# Keep the image to what the storefront runs, and keep local secrets out of it.
+node_modules
+.next
+.env
+.env.*
+*.log
+# The local discovery document (written by `auth0 poppy setup` for localhost). The build writes one from its
+# build arguments instead. To ship your own edited document, see docs/deploy.md#environment.
+poppy.json
+next-env.d.ts
+*.tsbuildinfo
+README.md
